@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Build editor home screen with project dialogs and sidebar actions (04-project-dialoge.md)
+- Add the next planned feature unit here.
 
 ## Completed
 
@@ -16,6 +16,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - 02-editor.md
 - 03-auth.md
 - 04-project-dialoge.md
+- 05-prisma.md
 
 ## In Progress
 

@@ -17,6 +17,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - 03-auth.md
 - 04-project-dialoge.md
 - 05-prisma.md
+- 06-project-apis.md
+- 07-wire-editor-home.md
 
 ## In Progress
 

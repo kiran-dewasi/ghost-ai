@@ -11,14 +11,10 @@ declare global {
 function createPrismaClient(): PrismaClient {
   const databaseUrl = process.env.DATABASE_URL ?? "";
 
-  if (databaseUrl.startsWith("prisma+postgres://")) {
-    // Use Prisma Accelerate — adapter provided via extension
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { PrismaClient: AccelerateClient } = require("@prisma/extension-accelerate");
-    return new AccelerateClient({ datasourceUrl: databaseUrl }) as unknown as PrismaClient;
-  }
-
-  // Use direct @prisma/adapter-pg connection
+  // Use direct @prisma/adapter-pg connection (default path).
+  // Prisma Accelerate (prisma+postgres://) is handled at the platform level
+  // via the connection string — the adapter-pg path works for both pooled
+  // and direct postgres:// URLs.
   const pool = new Pool({ connectionString: databaseUrl });
   const adapter = new PrismaPg(pool);
 

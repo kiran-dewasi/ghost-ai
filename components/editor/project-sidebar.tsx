@@ -1,18 +1,20 @@
 "use client"
 
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Plus, X, Pencil, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { type Project, type UseProjectDialogsReturn } from "@/hooks/use-project-dialogs"
+import { type Project, type UseProjectActionsReturn } from "@/hooks/use-project-actions"
 
 interface ProjectSidebarProps {
   isOpen: boolean
   onClose: () => void
-  projects: Project[]
-  onOpenCreate: UseProjectDialogsReturn["openCreateDialog"]
-  onOpenRename: UseProjectDialogsReturn["openRenameDialog"]
-  onOpenDelete: UseProjectDialogsReturn["openDeleteDialog"]
+  ownedProjects: Project[]
+  sharedProjects: Project[]
+  onOpenCreate: UseProjectActionsReturn["openCreateDialog"]
+  onOpenRename: UseProjectActionsReturn["openRenameDialog"]
+  onOpenDelete: UseProjectActionsReturn["openDeleteDialog"]
 }
 
 function ProjectItem({
@@ -25,8 +27,14 @@ function ProjectItem({
   onDelete: (p: Project) => void
 }) {
   return (
-    <div className="group flex items-center justify-between rounded-md px-3 py-2 hover:bg-bg-subtle transition-colors">
-      <span className="truncate text-sm text-foreground">{project.name}</span>
+    <div className="group flex items-center justify-between rounded-md px-1 py-1 hover:bg-bg-subtle transition-colors">
+      {/* Clickable project name — navigates to workspace */}
+      <Link
+        href={`/editor/${project.id}`}
+        className="flex-1 truncate text-sm text-foreground px-2 py-1 rounded hover:text-primary transition-colors"
+      >
+        {project.name}
+      </Link>
 
       {/* Only show actions for owned projects */}
       {project.owned && (
@@ -58,14 +66,12 @@ function ProjectItem({
 export function ProjectSidebar({
   isOpen,
   onClose,
-  projects,
+  ownedProjects,
+  sharedProjects,
   onOpenCreate,
   onOpenRename,
   onOpenDelete,
 }: ProjectSidebarProps) {
-  const ownedProjects = projects.filter((p) => p.owned)
-  const sharedProjects = projects.filter((p) => !p.owned)
-
   return (
     <>
       {/* Mobile backdrop scrim */}

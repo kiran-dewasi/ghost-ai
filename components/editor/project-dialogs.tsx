@@ -11,23 +11,25 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { type UseProjectDialogsReturn } from "@/hooks/use-project-dialogs"
+import { UseProjectActionsReturn } from "@/hooks/use-project-actions"
 
 // ─── Create Project Dialog ───────────────────────────────────────────────────
 
 interface CreateProjectDialogProps {
   open: boolean
-  formState: UseProjectDialogsReturn["formState"]
+  formState: UseProjectActionsReturn["formState"]
   isLoading: boolean
-  setName: UseProjectDialogsReturn["setName"]
-  onConfirm: UseProjectDialogsReturn["handleCreate"]
-  onClose: UseProjectDialogsReturn["closeDialog"]
+  error: string | null
+  setName: UseProjectActionsReturn["setName"]
+  onConfirm: UseProjectActionsReturn["handleCreate"]
+  onClose: UseProjectActionsReturn["closeDialog"]
 }
 
 export function CreateProjectDialog({
   open,
   formState,
   isLoading,
+  error,
   setName,
   onConfirm,
   onClose,
@@ -53,18 +55,26 @@ export function CreateProjectDialog({
               value={formState.name}
               onChange={(e) => setName(e.target.value)}
               autoFocus
+              disabled={isLoading}
             />
           </div>
 
-          {/* Live slug preview */}
+          {/* Spec: create dialog shows room ID preview */}
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Slug preview</span>
+            <span className="text-xs text-muted-foreground">Room ID preview</span>
             <div className="rounded-md bg-muted px-3 py-2 font-mono text-sm text-muted-foreground min-h-[36px] break-all">
-              {formState.slug || (
-                <span className="opacity-40">slug-will-appear-here</span>
+              {formState.roomId || (
+                <span className="opacity-40">room-id-will-appear-here</span>
               )}
             </div>
+            <p className="text-xs text-muted-foreground">
+              This ID links the project to its live collaboration room.
+            </p>
           </div>
+
+          {error && (
+            <p className="text-sm text-destructive">{error}</p>
+          )}
         </div>
 
         <DialogFooter>
@@ -75,7 +85,7 @@ export function CreateProjectDialog({
             onClick={onConfirm}
             disabled={!formState.name.trim() || isLoading}
           >
-            Create Project
+            {isLoading ? "Creating…" : "Create Project"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -87,18 +97,20 @@ export function CreateProjectDialog({
 
 interface RenameProjectDialogProps {
   open: boolean
-  formState: UseProjectDialogsReturn["formState"]
+  formState: UseProjectActionsReturn["formState"]
   isLoading: boolean
+  error: string | null
   selectedProjectName: string | null
-  setName: UseProjectDialogsReturn["setName"]
-  onConfirm: UseProjectDialogsReturn["handleRename"]
-  onClose: UseProjectDialogsReturn["closeDialog"]
+  setName: UseProjectActionsReturn["setName"]
+  onConfirm: UseProjectActionsReturn["handleRename"]
+  onClose: UseProjectActionsReturn["closeDialog"]
 }
 
 export function RenameProjectDialog({
   open,
   formState,
   isLoading,
+  error,
   selectedProjectName,
   setName,
   onConfirm,
@@ -108,7 +120,7 @@ export function RenameProjectDialog({
 
   useEffect(() => {
     if (open) {
-      // auto-focus with small delay to let dialog animate in
+      // Auto-focus with small delay to let dialog animate in
       const t = setTimeout(() => inputRef.current?.focus(), 50)
       return () => clearTimeout(t)
     }
@@ -125,6 +137,7 @@ export function RenameProjectDialog({
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
           <DialogTitle>Rename Project</DialogTitle>
+          {/* Spec: rename dialog pre-fills current name — shown in description */}
           <DialogDescription>
             {selectedProjectName ? (
               <>
@@ -143,6 +156,7 @@ export function RenameProjectDialog({
           <label className="text-sm font-medium text-foreground" htmlFor="rename-name">
             New name
           </label>
+          {/* Input is pre-filled with current name via formState (set in openRenameDialog) */}
           <Input
             id="rename-name"
             ref={inputRef}
@@ -150,7 +164,11 @@ export function RenameProjectDialog({
             value={formState.name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={handleKeyDown}
+            disabled={isLoading}
           />
+          {error && (
+            <p className="text-sm text-destructive">{error}</p>
+          )}
         </div>
 
         <DialogFooter>
@@ -161,7 +179,7 @@ export function RenameProjectDialog({
             onClick={onConfirm}
             disabled={!formState.name.trim() || isLoading}
           >
-            Rename
+            {isLoading ? "Renaming…" : "Rename"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -174,14 +192,16 @@ export function RenameProjectDialog({
 interface DeleteProjectDialogProps {
   open: boolean
   isLoading: boolean
+  error: string | null
   selectedProjectName: string | null
-  onConfirm: UseProjectDialogsReturn["handleDelete"]
-  onClose: UseProjectDialogsReturn["closeDialog"]
+  onConfirm: UseProjectActionsReturn["handleDelete"]
+  onClose: UseProjectActionsReturn["closeDialog"]
 }
 
 export function DeleteProjectDialog({
   open,
   isLoading,
+  error,
   selectedProjectName,
   onConfirm,
   onClose,
@@ -191,6 +211,7 @@ export function DeleteProjectDialog({
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
           <DialogTitle>Delete Project</DialogTitle>
+          {/* Spec: delete dialog shows project name */}
           <DialogDescription>
             {selectedProjectName ? (
               <>
@@ -206,6 +227,10 @@ export function DeleteProjectDialog({
           </DialogDescription>
         </DialogHeader>
 
+        {error && (
+          <p className="text-sm text-destructive px-0 pb-2">{error}</p>
+        )}
+
         <DialogFooter>
           <Button variant="ghost" onClick={onClose} disabled={isLoading}>
             Cancel
@@ -215,7 +240,7 @@ export function DeleteProjectDialog({
             onClick={onConfirm}
             disabled={isLoading}
           >
-            Delete Project
+            {isLoading ? "Deleting…" : "Delete Project"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -4,20 +4,22 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Not started
+- Implementation
 
 ## Current Goal
 
-- Define the immediate implementation goal here.
+- Build editor home screen with project dialogs and sidebar actions (04-project-dialoge.md)
 
 ## Completed
 
 - 01-design-system.md
 - 02-editor.md
+- 03-auth.md
+- 04-project-dialoge.md
 
 ## In Progress
 
-- 03-auth.md
+- (none)
 
 ## Next Up
 

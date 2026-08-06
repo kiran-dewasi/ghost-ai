@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Add the next planned feature unit here.
+- Implement 09-share-dialoge.md — Share dialog with collaborator invite/remove + Clerk enrichment
 
 ## Completed
 
@@ -19,6 +19,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - 05-prisma.md
 - 06-project-apis.md
 - 07-wire-editor-home.md
+- 08-editor-workspace-shell.md
+- 09-share-dialoge.md
 
 ## In Progress
 

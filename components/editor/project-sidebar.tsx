@@ -15,19 +15,26 @@ interface ProjectSidebarProps {
   onOpenCreate: UseProjectActionsReturn["openCreateDialog"]
   onOpenRename: UseProjectActionsReturn["openRenameDialog"]
   onOpenDelete: UseProjectActionsReturn["openDeleteDialog"]
+  /** ID of the currently open workspace room — highlighted in the list */
+  activeRoomId?: string
 }
 
 function ProjectItem({
   project,
   onRename,
   onDelete,
+  isActive,
 }: {
   project: Project
   onRename: (p: Project) => void
   onDelete: (p: Project) => void
+  isActive?: boolean
 }) {
   return (
-    <div className="group flex items-center justify-between rounded-md px-1 py-1 hover:bg-bg-subtle transition-colors">
+    <div className={cn(
+      "group flex items-center justify-between rounded-md px-1 py-1 transition-colors",
+      isActive ? "bg-primary/10 border border-primary/30" : "hover:bg-bg-subtle"
+    )}>
       {/* Clickable project name — navigates to workspace */}
       <Link
         href={`/editor/${project.id}`}
@@ -71,6 +78,7 @@ export function ProjectSidebar({
   onOpenCreate,
   onOpenRename,
   onOpenDelete,
+  activeRoomId,
 }: ProjectSidebarProps) {
   return (
     <>
@@ -118,6 +126,7 @@ export function ProjectSidebar({
                       project={project}
                       onRename={onOpenRename}
                       onDelete={onOpenDelete}
+                      isActive={activeRoomId === project.id}
                     />
                   ))}
                 </div>
@@ -137,6 +146,7 @@ export function ProjectSidebar({
                       project={project}
                       onRename={onOpenRename}
                       onDelete={onOpenDelete}
+                      isActive={activeRoomId === project.id}
                     />
                   ))}
                 </div>

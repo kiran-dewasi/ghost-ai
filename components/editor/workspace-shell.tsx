@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Share2, MessageSquare, PanelLeftClose, PanelLeftOpen, Pencil } from "lucide-react"
+import { Share2, MessageSquare, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { UserButton } from "@clerk/nextjs"
 import { Button } from "@/components/ui/button"
 import { ProjectSidebar } from "@/components/editor/project-sidebar"
@@ -12,6 +12,8 @@ import {
   DeleteProjectDialog,
 } from "@/components/editor/project-dialogs"
 import { ShareDialog } from "@/components/editor/share-dialog"
+import { Canvas } from "@/components/editor/canvas"
+import { LiveblocksRoomProvider } from "@/components/editor/liveblocks-room-provider"
 import { useProjectActions } from "@/hooks/use-project-actions"
 import type { Project } from "@/hooks/use-project-actions"
 
@@ -26,7 +28,7 @@ interface WorkspaceShellProps {
 /**
  * WorkspaceShell — client shell for the /editor/[roomId] workspace.
  * Owns all interactive state (sidebar, AI panel, dialogs).
- * No real canvas, Liveblocks, or AI chat logic — placeholder only.
+ * Canvas is powered by ReactFlow; Liveblocks storage wiring comes next.
  */
 export function WorkspaceShell({
   projectName,
@@ -59,6 +61,7 @@ export function WorkspaceShell({
   } = useProjectActions()
 
   return (
+    <LiveblocksRoomProvider roomId={roomId}>
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* ── Top Navbar ─────────────────────────────────────────────────────── */}
       <header className="fixed left-0 right-0 top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-background px-4">
@@ -127,25 +130,15 @@ export function WorkspaceShell({
           activeRoomId={roomId}
         />
 
-        {/* Centre: canvas placeholder — fills remaining space */}
+        {/* Centre: ReactFlow canvas — fills remaining space */}
         <main
-          className="flex flex-1 flex-col items-center justify-center gap-4 bg-[#0a0a0a] transition-all duration-300"
+          className="flex flex-1 flex-col bg-[#0a0a0a] transition-all duration-300"
           style={{
             marginLeft: isSidebarOpen ? "16rem" : "0",
             marginRight: isAIPanelOpen ? "20rem" : "0",
           }}
         >
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-bg-subtle">
-              <Pencil className="h-6 w-6 text-muted-foreground" />
-            </div>
-            <h1 className="text-xl font-semibold text-foreground">
-              {projectName}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Canvas coming soon — workspace shell is live.
-            </p>
-          </div>
+          <Canvas projectName={projectName} />
         </main>
 
         {/* Right: AI chat sidebar placeholder */}
@@ -206,6 +199,7 @@ export function WorkspaceShell({
         onClose={closeDialog}
       />
     </div>
+    </LiveblocksRoomProvider>
   )
 }
 

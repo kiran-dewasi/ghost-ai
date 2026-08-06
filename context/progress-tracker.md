@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Implement 09-share-dialoge.md — Share dialog with collaborator invite/remove + Clerk enrichment
+- Implement 11-canvas-flow.md — Liveblocks-backed ReactFlow canvas with useLiveblocksFlow, types, and suspense wrapper
 
 ## Completed
 
@@ -21,6 +21,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - 07-wire-editor-home.md
 - 08-editor-workspace-shell.md
 - 09-share-dialoge.md
+- 10-liveblock-setup.md
+- 11-canvas-flow.md
 
 ## In Progress
 

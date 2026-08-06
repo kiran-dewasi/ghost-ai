@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Implement 11-canvas-flow.md — Liveblocks-backed ReactFlow canvas with useLiveblocksFlow, types, and suspense wrapper
+- Add the next planned feature unit.
 
 ## Completed
 
@@ -23,6 +23,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - 09-share-dialoge.md
 - 10-liveblock-setup.md
 - 11-canvas-flow.md
+- 12-shape-panel.md
 
 ## In Progress
 

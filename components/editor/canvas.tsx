@@ -3,31 +3,73 @@
 import { useCallback, useRef } from "react"
 import {
   ReactFlow,
+  ReactFlowProvider,
   Background,
   MiniMap,
   BackgroundVariant,
   ConnectionMode,
+  useReactFlow,
   type OnDelete,
+  type NodeTypes,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import { useLiveblocksFlow } from "@liveblocks/react-flow"
 import { useMyPresence, useOthers } from "@liveblocks/react"
 import type { CanvasNode, CanvasEdge } from "@/types/canvas"
+import { ShapePanel, DRAG_TYPE, type ShapeDragPayload } from "@/components/editor/shape-panel"
+import { CanvasNodeRenderer } from "@/components/editor/canvas-node-renderer"
+
+// ── Custom node type registry ────────────────────────────────────────────────
+
+const nodeTypes: NodeTypes = {
+  canvasNode: CanvasNodeRenderer,
+}
+
+// ── Node ID counter ──────────────────────────────────────────────────────────
+
+let _nodeCounter = 0
+function nextNodeId(shape: string): string {
+  _nodeCounter += 1
+  return `${shape}-${Date.now()}-${_nodeCounter}`
+}
+
+// ── Default node color ────────────────────────────────────────────────────────
+
+const DEFAULT_NODE_COLOR = "#334155" // slate-700
+
+// ── Props ────────────────────────────────────────────────────────────────────
 
 interface CanvasProps {
   projectName: string
 }
 
-/**
- * GhostAI Canvas — ReactFlow wired to Liveblocks storage via useLiveblocksFlow.
- *
- * - Nodes and edges are synced across all collaborators in real time.
- * - Suspense is enabled: the canvas renders only when storage is ready.
- * - Cursor presence is broadcast via useMyPresence / shown via useOthers.
- * - Scope: no custom node/edge rendering, no persistence logic, no AI behavior.
- */
+// ─────────────────────────────────────────────────────────────────────────────
+// Canvas (public export)
+//
+// Outer shell. Wraps everything in ReactFlowProvider so that inner components
+// can call useReactFlow(). All Liveblocks hooks, cursor logic, and drop
+// handling live in CanvasContent.
+// ─────────────────────────────────────────────────────────────────────────────
+
 export function Canvas({ projectName }: CanvasProps) {
+  return (
+    <ReactFlowProvider>
+      <CanvasContent projectName={projectName} />
+    </ReactFlowProvider>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CanvasContent
+//
+// All the real logic. Lives inside ReactFlowProvider so every hook is valid.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function CanvasContent({ projectName }: CanvasProps) {
   const flowRef = useRef<HTMLDivElement>(null)
+
+  // ✅ Safe: this component is a child of ReactFlowProvider (via Canvas above)
+  const { screenToFlowPosition, addNodes } = useReactFlow()
 
   // ── Liveblocks-synced nodes/edges (suspense mode) ───────────────────────
   const {
@@ -61,6 +103,57 @@ export function Canvas({ projectName }: CanvasProps) {
     updateMyPresence({ cursor: null })
   }, [updateMyPresence])
 
+  // ── Drag-over: allow drop ────────────────────────────────────────────────
+  const onDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = "copy"
+  }, [])
+
+  // ── Drop: create a new node at the canvas position ───────────────────────
+  const onDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+
+      const raw = e.dataTransfer.getData(DRAG_TYPE)
+      if (!raw) return
+
+      let payload: ShapeDragPayload
+      try {
+        payload = JSON.parse(raw) as ShapeDragPayload
+      } catch {
+        return
+      }
+
+      // Convert screen coordinates → canvas (flow) coordinates
+      const position = screenToFlowPosition({
+        x: e.clientX,
+        y: e.clientY,
+      })
+
+      // Centre the node on the drop point
+      position.x -= payload.width / 2
+      position.y -= payload.height / 2
+
+      const newNode: CanvasNode = {
+        id: nextNodeId(payload.shape),
+        type: "canvasNode",
+        position,
+        data: {
+          label: "",
+          color: DEFAULT_NODE_COLOR,
+          shape: payload.shape,
+        },
+        style: {
+          width: payload.width,
+          height: payload.height,
+        },
+      }
+
+      addNodes(newNode)
+    },
+    [screenToFlowPosition, addNodes]
+  )
+
   return (
     <div
       ref={flowRef}
@@ -68,6 +161,8 @@ export function Canvas({ projectName }: CanvasProps) {
       aria-label={`Canvas: ${projectName}`}
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
     >
       <ReactFlow
         nodes={nodes}
@@ -76,7 +171,7 @@ export function Canvas({ projectName }: CanvasProps) {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onDelete={onDelete as OnDelete}
-        // Loose connection: allow connecting to the pane, not just handles
+        nodeTypes={nodeTypes}
         connectionMode={ConnectionMode.Loose}
         fitView
         fitViewOptions={{ padding: 0.2 }}
@@ -101,6 +196,9 @@ export function Canvas({ projectName }: CanvasProps) {
           maskColor="rgba(0,0,0,0.5)"
         />
       </ReactFlow>
+
+      {/* ── Shape panel ────────────────────────────────────────────────────── */}
+      <ShapePanel />
 
       {/* ── Other users' cursors ──────────────────────────────────────────── */}
       {others.map(({ connectionId, presence, info }) => {

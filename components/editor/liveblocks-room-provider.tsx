@@ -2,6 +2,7 @@
 
 import { Suspense } from "react"
 import { LiveblocksProvider, RoomProvider, ClientSideSuspense } from "@liveblocks/react"
+import { LiveObject, LiveMap } from "@liveblocks/client"
 
 interface LiveblocksRoomProviderProps {
   roomId: string
@@ -29,6 +30,12 @@ export function LiveblocksRoomProvider({
           cursor: null,
           isThinking: false,
         }}
+        initialStorage={() => ({
+          flow: new LiveObject({
+            nodes: new LiveMap(),
+            edges: new LiveMap(),
+          }),
+        })}
       >
         <ClientSideSuspense
           fallback={

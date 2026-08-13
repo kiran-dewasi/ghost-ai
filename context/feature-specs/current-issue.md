@@ -1,24 +1,24 @@
-we are not having the exact thing build on the app , there might be an issue or something please check and see the screenshot 
+when i try to login just after the login happen nothing shows this error shows up , fix it 
 
-
-and also got this issue on the localhost 
-the logs are here 
 
 ## Error Type
-Console Error
+Runtime error
 
 ## Error Message
-(node:34408) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
-In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
-
-To prepare for this change:
-- If you want the current behavior, explicitly use 'sslmode=verify-full'
-- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
-
-See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
-(Use `node --trace-warnings ...` to show where the warning was created)
+Failed to connect to upstream database. Please contact Prisma support if the problem persists.
 
 
-    at EditorPage (<anonymous>:null:null)
+    at Promise.all (<anonymous>:1:20)
+    at getProjectsForCurrentUser (lib\get-projects.ts:33:43)
+    at EditorPage (app\editor\page.tsx:11:45)
+
+## Code Frame
+  31 |     (sessionClaims?.email as string | undefined) ?? null;
+  32 |
+> 33 |   const [ownedProjects, sharedProjects] = await Promise.all([
+     |                                           ^
+  34 |     // Projects owned by this user
+  35 |     prisma.project.findMany({
+  36 |       where: { ownerId: userId },
 
 Next.js version: 16.3.0 (Turbopack)

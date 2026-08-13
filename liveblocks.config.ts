@@ -1,5 +1,9 @@
 // Liveblocks type definitions for GhostAI
 // https://liveblocks.io/docs/api-reference/liveblocks-react#Typing-your-data
+import type { LiveMap, LiveObject } from "@liveblocks/core";
+import type { CanvasNode, CanvasEdge } from "@/types/canvas";
+import type { LiveblocksNode, LiveblocksEdge } from "@liveblocks/react-flow";
+
 declare global {
   interface Liveblocks {
     // Each user's Presence, for useMyPresence, useOthers, etc.
@@ -9,7 +13,13 @@ declare global {
     };
 
     // The Storage tree for the room, for useMutation, useStorage, etc.
-    Storage: {};
+    // "flow" is the default storageKey used by useLiveblocksFlow.
+    Storage: {
+      flow: LiveObject<{
+        nodes: LiveMap<string, LiveblocksNode<CanvasNode>>;
+        edges: LiveMap<string, LiveblocksEdge<CanvasEdge>>;
+      }>;
+    };
 
     // Custom user info set when authenticating with a secret key
     UserMeta: {
